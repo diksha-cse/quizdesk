@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizDesk — Online Examination System</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #0F5C5C;
+    --teal-deep: #0A4444;
+    --amber: #E8A33D;
+    --bg: #F6F8F8;
+    --ink: #1C2626;
+    --slate: #57696A;
+    --line: rgba(15,92,92,0.12);
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; }
+
+  header {
+    background: var(--teal);
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+
+  nav {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+  }
+
+  .logo { color: white; font-size: 1.3rem; font-weight: bold; }
+  .logo span { color: var(--amber); }
+
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a { color: #CFE3E3; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+
+  .nav-cta {
+    background: var(--amber);
+    color: var(--teal-deep);
+    border: none;
+    padding: 10px 20px;
+    font-weight: bold;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .hero {
+    background: linear-gradient(160deg, var(--teal) 0%, var(--teal-deep) 100%);
+    color: white;
+    padding: 80px 24px 96px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: var(--amber);
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+
+  .hero h1 { font-size: 2.7rem; max-width: 700px; margin: 0 auto; line-height: 1.2; }
+  .hero p { margin: 20px auto 0; max-width: 480px; color: #B7CFCF; font-size: 1.03rem; line-height: 1.6; }
+
+  .hero-stats { display: flex; justify-content: center; gap: 48px; margin-top: 42px; flex-wrap: wrap; }
+  .hero-stats div { text-align: left; }
+  .hero-stats strong { display: block; font-family: Georgia, serif; font-size: 1.8rem; color: var(--amber); }
+  .hero-stats span { font-size: 0.8rem; color: #9CBFBF; }
+
+  .listings { max-width: 1180px; margin: 0 auto; padding: 66px 24px 40px; }
+  .listings-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  .listings-head h2 { font-size: 1.8rem; }
+  .result-count { color: var(--slate); font-size: 0.88rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 22px;
+    margin-top: 26px;
+  }
+
+  .exam-card {
+    background: white;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exam-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .exam-card h3 { font-size: 1.08rem; }
+  .subject-tag {
+    background: rgba(15,92,92,0.08);
+    color: var(--teal);
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+
+  .diff-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 10px;
+    width: fit-content;
+  }
+  .diff-Easy { background: #E8F6EE; color: #1E7B45; }
+  .diff-Medium { background: #FDF3DA; color: #8A5A1A; }
+  .diff-Hard { background: #FBEAE8; color: #C0392B; }
+
+  .exam-meta { display: flex; gap: 16px; font-size: 0.84rem; color: var(--slate); }
+
+  .exam-card button {
+    background: var(--teal);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 3px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 6px;
+    font-family: inherit;
+    font-size: 0.88rem;
+  }
+
+  .about {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 64px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+    align-items: start;
+  }
+  .about .eyebrow { color: var(--teal); }
+  .about h2 { font-size: 1.75rem; margin-bottom: 14px; }
+  .about p { color: var(--slate); line-height: 1.6; }
+  .about-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .about-list li { padding-left: 26px; position: relative; color: var(--ink); font-size: 0.93rem; }
+  .about-list li::before { content: "✓"; position: absolute; left: 0; color: var(--amber); font-weight: bold; }
+
+  footer { background: var(--teal-deep); color: #9CBFBF; padding: 50px 24px 20px; }
+  .footer-top { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 30px; padding-bottom: 30px; }
+  .footer-top .logo { margin-bottom: 10px; }
+  .footer-top h4 { color: white; margin-bottom: 12px; font-size: 0.92rem; }
+  .footer-top ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .footer-top a { color: #7FA3A3; text-decoration: none; font-size: 0.88rem; }
+  .footer-bottom {
+    max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.78rem; color: #5F8888;
+  }
+
+  /* Quiz interface */
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(10,68,68,0.6);
+    align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .overlay.open { display: flex; }
+
+  .quiz-modal {
+    background: white; border-radius: 6px; max-width: 620px; width: 100%;
+    padding: 28px; max-height: 88vh; overflow-y: auto;
+  }
+
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .quiz-head h3 { font-size: 1.2rem; }
+  .quiz-head button { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--slate); }
+
+  .quiz-progress { font-size: 0.85rem; color: var(--slate); margin-bottom: 6px; }
+  .quiz-timer {
+    display: inline-block; background: #FBEAE8; color: #C0392B; font-weight: bold;
+    padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; margin-left: 10px;
+  }
+
+  .q-text { font-size: 1.05rem; margin: 18px 0 16px; font-weight: bold; }
+
+  .option-row {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1.5px solid var(--line); border-radius: 4px; margin-bottom: 10px; cursor: pointer;
+  }
+  .option-row.selected { border-color: var(--teal); background: rgba(15,92,92,0.06); }
+  .option-row input { accent-color: var(--teal); }
+
+  .quiz-nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+  .quiz-nav button {
+    padding: 10px 18px; border-radius: 3px; font-weight: bold; cursor: pointer;
+    font-family: inherit; font-size: 0.88rem; border: none;
+  }
+  .btn-secondary { background: #E9EEEE; color: var(--ink); }
+  .btn-primary { background: var(--teal); color: white; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .result-box { text-align: center; padding: 10px 0; }
+  .result-score { font-family: Georgia, serif; font-size: 2.6rem; color: var(--teal); margin: 14px 0 4px; }
+  .result-summary { color: var(--slate); font-size: 0.95rem; margin-bottom: 20px; }
+  .result-list { text-align: left; display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .result-item { padding: 10px 12px; border-radius: 4px; font-size: 0.88rem; }
+  .result-correct { background: #E8F6EE; color: #1E7B45; }
+  .result-wrong { background: #FBEAE8; color: #C0392B; }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .hero { padding: 56px 18px 80px; }
+    .hero h1 { font-size: 2rem; }
+    .about { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="logo">Quiz<span>Desk</span></div>
+      <ul class="nav-links">
+        <li><a href="#exams">Exams</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button class="nav-cta" onclick="document.getElementById('exams').scrollIntoView({behavior:'smooth'})">Browse Exams</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Practice · Test · Improve</div>
+    <h1>Test your knowledge, one quiz at a time.</h1>
+    <p>Attempt timed practice quizzes across subjects and get your score instantly, with a full answer review.</p>
+    <div class="hero-stats">
+      <div><strong>4</strong><span>Quizzes available</span></div>
+      <div><strong>4</strong><span>Subjects covered</span></div>
+      <div><strong>60+</strong><span>Attempts so far</span></div>
+    </div>
+  </section>
+
+  <section class="listings" id="exams">
+    <div class="listings-head">
+      <h2>Available quizzes</h2>
+      <span class="result-count" id="resultCount">4 quizzes found</span>
+    </div>
+    <div class="grid" id="examGrid"></div>
+  </section>
+
+  <section class="about" id="about">
+    <div>
+      <div class="eyebrow">Why QuizDesk</div>
+      <h2>Practice that actually feels like the real test.</h2>
+      <p>QuizDesk was built to help students revise quickly — pick a subject, attempt a timed quiz, and instantly see what you got right or wrong, so you know exactly what to study next.</p>
+    </div>
+    <ul class="about-list">
+      <li>Timed quizzes that mimic real exam pressure</li>
+      <li>Instant scoring with a full correct/wrong breakdown</li>
+      <li>Easy navigation between questions before submitting</li>
+      <li>Difficulty levels shown upfront so you can pick the right quiz</li>
+    </ul>
+  </section>
+
+  <footer id="contact">
+    <div class="footer-top">
+      <div>
+        <div class="logo">Quiz<span>Desk</span></div>
+        <p>A demo online examination system built as a web development project.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#exams">Browse exams</a></li>
+          <li><a href="#about">About us</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">diksha@123.com</a></li>
+          <li><a href="#">+91 9060008748</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 QuizDesk. Demo project.</span>
+      <span>Built for Sqrock IT Solutions internship</span>
+    </div>
+  </footer>
+
+  <div class="overlay" id="quizOverlay">
+    <div class="quiz-modal" id="quizModal">
+      <!-- content injected by JS -->
+    </div>
+  </div>
+
+<script>
+try {
+
+  const QUIZZES = [
+    {
+      name: "Web Development Basics",
+      subject: "Computer Science",
+      difficulty: "Easy",
+      duration: 5,
+      questions: [
+        { q: "Which tag is used to create a hyperlink in HTML?", options: ["<link>", "<a>", "<href>", "<nav>"], answer: 1 },
+        { q: "Which property changes text color in CSS?", options: ["font-color", "text-color", "color", "background-color"], answer: 2 },
+        { q: "Which symbol is used for comments in JavaScript?", options: ["<!-- -->", "//", "**", "##"], answer: 1 },
+        { q: "What does CSS stand for?", options: ["Colorful Style Sheets", "Cascading Style Sheets", "Computer Style Sheets", "Creative Style Syntax"], answer: 1 },
+        { q: "Which method adds an element to the end of an array in JS?", options: ["push()", "add()", "append()", "insert()"], answer: 0 }
+      ]
+    },
+    {
+      name: "General Aptitude",
+      subject: "Aptitude",
+      difficulty: "Medium",
+      duration: 6,
+      questions: [
+        { q: "If a train covers 60 km in 1 hour, its speed is:", options: ["50 km/h", "60 km/h", "70 km/h", "80 km/h"], answer: 1 },
+        { q: "What is the next number: 2, 4, 8, 16, ?", options: ["18", "24", "32", "20"], answer: 2 },
+        { q: "20% of 150 is:", options: ["20", "25", "30", "35"], answer: 2 },
+        { q: "If A is taller than B, and B is taller than C, who is the shortest?", options: ["A", "B", "C", "Cannot say"], answer: 2 },
+        { q: "5 workers finish a task in 10 days. How long will 10 workers take?", options: ["20 days", "10 days", "5 days", "2 days"], answer: 2 }
+      ]
+    },
+    {
+      name: "DBMS Fundamentals",
+      subject: "Computer Science",
+      difficulty: "Medium",
+      duration: 6,
+      questions: [
+        { q: "What does SQL stand for?", options: ["Structured Query Language", "Simple Query Language", "Sequential Query Language", "Standard Query Language"], answer: 0 },
+        { q: "Which key uniquely identifies a record in a table?", options: ["Foreign key", "Primary key", "Candidate key", "Super key"], answer: 1 },
+        { q: "Which command is used to remove a table completely?", options: ["DELETE", "REMOVE", "DROP", "TRUNCATE"], answer: 2 },
+        { q: "A relationship where one row relates to many rows in another table is called:", options: ["One-to-one", "One-to-many", "Many-to-many", "Self join"], answer: 1 },
+        { q: "Which clause is used to filter grouped results?", options: ["WHERE", "GROUP BY", "HAVING", "ORDER BY"], answer: 2 }
+      ]
+    },
+    {
+      name: "English Grammar Check",
+      subject: "English",
+      difficulty: "Easy",
+      duration: 5,
+      questions: [
+        { q: "Choose the correct sentence:", options: ["She go to school.", "She goes to school.", "She going to school.", "She gone to school."], answer: 1 },
+        { q: "Identify the noun: 'The cat sat on the mat.'", options: ["sat", "on", "cat", "the"], answer: 2 },
+        { q: "Opposite of 'increase' is:", options: ["decrease", "expand", "grow", "rise"], answer: 0 },
+        { q: "Fill in the blank: I ___ to the market yesterday.", options: ["go", "went", "goes", "going"], answer: 1 },
+        { q: "Which word is an adjective in: 'She wore a beautiful dress.'", options: ["wore", "she", "beautiful", "dress"], answer: 2 }
+      ]
+    }
+  ];
+
+  const grid = document.getElementById('examGrid');
+  const resultCount = document.getElementById('resultCount');
+  const quizOverlay = document.getElementById('quizOverlay');
+  const quizModal = document.getElementById('quizModal');
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  let currentQuiz = null;
+  let currentQIndex = 0;
+  let userAnswers = [];
+  let timeLeft = 0;
+  let timerHandle = null;
+
+  function renderExams() {
+    grid.innerHTML = QUIZZES.map((quiz, i) => `
+      <div class="exam-card">
+        <div class="exam-top">
+          <h3>${quiz.name}</h3>
+          <span class="subject-tag">${quiz.subject}</span>
+        </div>
+        <span class="diff-badge diff-${quiz.difficulty}">${quiz.difficulty}</span>
+        <div class="exam-meta">
+          <span>Time: ${quiz.duration} min</span>
+          <span>Questions: ${quiz.questions.length}</span>
+        </div>
+        <button data-idx="${i}">Start Quiz</button>
+      </div>
+    `).join('');
+
+    resultCount.textContent = `${QUIZZES.length} quizzes found`;
+
+    grid.querySelectorAll('button[data-idx]').forEach(btn => {
+      btn.addEventListener('click', () => startQuiz(parseInt(btn.getAttribute('data-idx'))));
+    });
+  }
+
+  renderExams();
+
+  function startQuiz(idx) {
+    currentQuiz = QUIZZES[idx];
+    currentQIndex = 0;
+    userAnswers = new Array(currentQuiz.questions.length).fill(null);
+    timeLeft = currentQuiz.duration * 60;
+    quizOverlay.classList.add('open');
+    renderQuestion();
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = setInterval(tick, 1000);
+  }
+
+  function tick() {
+    timeLeft--;
+    const timerEl = document.getElementById('timerDisplay');
+    if (timerEl) timerEl.textContent = formatTime(timeLeft);
+    if (timeLeft <= 0) {
+      clearInterval(timerHandle);
+      finishQuiz();
+    }
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function renderQuestion() {
+    const q = currentQuiz.questions[currentQIndex];
+    const total = currentQuiz.questions.length;
+
+    quizModal.innerHTML = `
+      <div class="quiz-head">
+        <h3>${currentQuiz.name} <span class="quiz-timer" id="timerDisplay">${formatTime(timeLeft)}</span></h3>
+        <button onclick="closeQuiz()">✕</button>
+      </div>
+      <div class="quiz-progress">Question ${currentQIndex + 1} of ${total}</div>
+      <div class="q-text">${escapeHtml(q.q)}</div>
+      <div id="optionsWrap">
+        ${q.options.map((opt, i) => `
+          <div class="option-row ${userAnswers[currentQIndex] === i ? 'selected' : ''}" data-opt="${i}">
+            <input type="radio" name="opt" ${userAnswers[currentQIndex] === i ? 'checked' : ''}>
+            <span>${escapeHtml(opt)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="quiz-nav">
+        <button class="btn-secondary" id="prevBtn" ${currentQIndex === 0 ? 'disabled' : ''}>Previous</button>
+        ${currentQIndex === total - 1
+          ? '<button class="btn-primary" id="submitBtn">Submit Exam</button>'
+          : '<button class="btn-primary" id="nextBtn">Next</button>'}
+      </div>
+    `;
+
+    quizModal.querySelectorAll('.option-row').forEach(row => {
+      row.addEventListener('click', () => {
+        userAnswers[currentQIndex] = parseInt(row.getAttribute('data-opt'));
+        renderQuestion();
+      });
+    });
+
+    const prevBtn = document.getElementById('prevBtn');
+    if (prevBtn) prevBtn.addEventListener('click', () => { currentQIndex--; renderQuestion(); });
+
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', () => { currentQIndex++; renderQuestion(); });
+
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) submitBtn.addEventListener('click', () => { clearInterval(timerHandle); finishQuiz(); });
+  }
+
+  function finishQuiz() {
+    let correctCount = 0;
+    const rows = currentQuiz.questions.map((q, i) => {
+      const isCorrect = userAnswers[i] === q.answer;
+      if (isCorrect) correctCount++;
+      const userAns = userAnswers[i] !== null ? q.options[userAnswers[i]] : 'Not answered';
+      return `<div class="result-item ${isCorrect ? 'result-correct' : 'result-wrong'}">
+        <strong>Q${i + 1}.</strong> ${escapeHtml(q.q)}<br>
+        Your answer: ${escapeHtml(userAns)} ${isCorrect ? '' : '(Correct: ' + escapeHtml(q.options[q.answer]) + ')'}
+      </div>`;
+    }).join('');
+
+    const total = currentQuiz.questions.length;
+    const percent = Math.round((correctCount / total) * 100);
+
+    quizModal.innerHTML = `
+      <div class="quiz-head">
+        <h3>Result — ${currentQuiz.name}</h3>
+        <button onclick="closeQuiz()">✕</button>
+      </div>
+      <div class="result-box">
+        <div class="result-score">${correctCount} / ${total}</div>
+        <div class="result-summary">You scored ${percent}% — ${correctCount} correct, ${total - correctCount} wrong</div>
+      </div>
+      <div class="result-list">${rows}</div>
+      <button class="btn-primary" style="width:100%;" onclick="closeQuiz()">Close</button>
+    `;
+  }
+
+  function closeQuiz() {
+    quizOverlay.classList.remove('open');
+    if (timerHandle) clearInterval(timerHandle);
+  }
+
+  quizOverlay.addEventListener('click', (e) => { if (e.target === quizOverlay) closeQuiz(); });
+
+  // expose functions used by inline onclick
+  window.closeQuiz = closeQuiz;
+
+} catch (err) {
+  document.body.insertAdjacentHTML('afterbegin',
+    '<div style="background:#C0392B;color:white;padding:16px;font-family:sans-serif;font-size:14px;"><strong>Page error:</strong> ' + err.message + '</div>');
+}
+</script>
+</body>
+</html>
